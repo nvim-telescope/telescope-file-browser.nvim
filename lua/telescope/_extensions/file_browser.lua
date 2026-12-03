@@ -76,11 +76,12 @@ local file_browser = function(opts)
     return vim.deepcopy(fb_config.values)
   end)()
   local popts = vim.tbl_deep_extend("force", defaults, opts)
+  local default_attach = defaults.attach_mappings
 
   if popts.mappings then
-    popts.attach_mappings = function(prompt_bufnr, map)
-      if fb_config.values.attach_mappings then
-        fb_config.values.attach_mappings(prompt_bufnr, map)
+    default_attach = function(prompt_bufnr, map)
+      if defaults.attach_mappings then
+        defaults.attach_mappings(prompt_bufnr, map)
       end
       for mode, tbl in pairs(popts.mappings) do
         for key, action in pairs(tbl) do
@@ -93,13 +94,14 @@ local file_browser = function(opts)
 
   if opts.attach_mappings then
     local opts_attach = opts.attach_mappings
-    local default_attach = popts.attach_mappings
     popts.attach_mappings = function(prompt_bufnr, map)
       if default_attach then
         default_attach(prompt_bufnr, map)
       end
       return opts_attach(prompt_bufnr, map)
     end
+  else
+    popts.attach_mappings = default_attach
   end
   fb_picker(popts)
 end
